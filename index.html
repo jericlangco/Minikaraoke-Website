@@ -31,6 +31,118 @@
 </style>
 </head>
 <body>
+<!-- MK SIGNATURE LOADING SCREEN -->
+<div id="mkLoader" role="status" aria-live="polite">
+  <div class="mk-loader-content">
+    <img
+      src="assets/mk-signature.svg"
+      alt="MK Signature"
+      class="mk-loader-logo"
+    >
+
+    <h2>MINI KARAOKE</h2>
+    <p>GETTING THINGS READY...</p>
+
+    <div class="mk-loader-track">
+      <div class="mk-loader-progress"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #mkLoader {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #101426, #24104b, #101426);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .5s ease, visibility .5s ease;
+  }
+
+  #mkLoader.mk-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mk-loader-content {
+    width: 85%;
+    max-width: 320px;
+    text-align: center;
+    color: white;
+    font-family: Arial, sans-serif;
+  }
+
+  .mk-loader-logo {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    animation: mkPulse 1.5s ease-in-out infinite;
+  }
+
+  .mk-loader-content h2 {
+    margin: 18px 0 8px;
+    font-size: 23px;
+    letter-spacing: 3px;
+    color: #fff;
+    text-shadow: 0 0 12px #00eaff, 0 0 18px #ff00e6;
+  }
+
+  .mk-loader-content p {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #b9dfff;
+  }
+
+  .mk-loader-track {
+    width: 100%;
+    height: 5px;
+    margin-top: 25px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #383052;
+  }
+
+  .mk-loader-progress {
+    width: 40%;
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #00eaff, #ff00e6);
+    animation: mkLoading 1.3s ease-in-out infinite;
+  }
+
+  @keyframes mkPulse {
+    50% { transform: scale(1.08); }
+  }
+
+  @keyframes mkLoading {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(270%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mk-loader-logo,
+    .mk-loader-progress {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      const loader = document.getElementById("mkLoader");
+      if (loader) {
+        loader.classList.add("mk-hidden");
+      }
+    }, 400);
+  });
+</script>
+
 <div class="wrap">
 <header>
 <a class="brand" href="index.html">
