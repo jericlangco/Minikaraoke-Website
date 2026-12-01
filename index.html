@@ -170,7 +170,12 @@
   <div><span>DOWNLOAD</span><strong id="assetName">Checking…</strong></div>
 </div>
 <a class="download" id="downloadButton" href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest" target="_blank" rel="noopener">↓ Open Latest GitHub Release</a>
-<div class="status" id="status" aria-live="polite">Loading the latest published release from GitHub…</div>
+  <button type="button"
+  onclick="window.location.reload()"
+  style="display:block;margin:12px auto;padding:10px 20px;border:1px solid #55e6ff66;border-radius:30px;background:#55e6ff12;color:#55e6ff;font-weight:700;cursor:pointer;">
+  ↻ Check Again
+</button>
+  <div class="status" id="status" aria-live="polite">Loading the latest published release from GitHub…</div>
 <div class="release-notes-wrap"><div class="release-notes-title">WHAT’S NEW</div><div class="release-notes" id="releaseNotes">Release notes will appear here when available.</div></div>
 <div class="small">Release information is retrieved automatically from jericlangco/Minikaraoke-Update. Android will ask you to confirm installation after downloading.</div>
 </div><div class="panel" id="website-apk">
