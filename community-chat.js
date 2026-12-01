@@ -187,6 +187,7 @@ if (
     if (messageElements.has(messageId)) return;
 
     const item = document.createElement("div");
+    item.dataset.messageId = messageId;
     item.style.cssText =
       "padding:12px;margin:8px 0;border-radius:10px;background:rgba(85,230,255,.07);";
 
