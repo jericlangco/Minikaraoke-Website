@@ -227,6 +227,49 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 </div>
 </section>
 
+<!-- DEVICE COMPATIBILITY CHECKER -->
+<section class="section" id="device-checker">
+  <div class="section-head">
+    <h2>Device Compatibility Checker</h2>
+    <p>Check your device and browser before downloading Mini Karaoke.</p>
+  </div>
+
+  <div class="panel" style="padding:20px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <div style="font-size:32px;">📱</div>
+      <div>
+        <strong style="display:block;font-size:17px;">Your Device Report</strong>
+        <small style="opacity:.7;">Based on your current browser</small>
+      </div>
+    </div>
+
+    <div id="mkDeviceResults" aria-live="polite">
+      <p class="small">Checking your device...</p>
+    </div>
+
+    <div id="mkDeviceStatus"
+      style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(85,230,255,.08);">
+      <strong>Preparing compatibility report...</strong>
+    </div>
+
+    <button type="button" id="mkRunDeviceCheck"
+      style="display:block;width:100%;margin-top:16px;padding:12px;border:1px solid #55e6ff66;border-radius:10px;background:#55e6ff12;color:#55e6ff;font-weight:800;cursor:pointer;">
+      ↻ Check My Device Again
+    </button>
+
+    <a id="mkDeviceDownload"
+      href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
+      target="_blank" rel="noopener"
+      style="display:none;text-align:center;margin-top:12px;padding:12px;border-radius:10px;background:#55e6ff;color:#080b16;font-weight:800;text-decoration:none;">
+      ↓ Download Latest Mini Karaoke APK
+    </a>
+
+    <p class="small" style="margin-top:14px;">
+      Note: This check reports browser-detectable information only. It cannot verify APK CPU architecture, Android installation permissions, or guarantee that the app will install.
+    </p>
+  </div>
+</section>
+
 <section class="section screenshot-gallery" id="screenshots" aria-labelledby="gallery-title">
 <div class="section-head"><h2 id="gallery-title">Mini Karaoke in action</h2><p>Take a closer look at the app's library, settings and karaoke player.</p></div>
 <div class="gallery-grid">
