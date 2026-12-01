@@ -14,10 +14,12 @@ import {
   ref,
   push,
   set,
+  remove,
   query,
   orderByChild,
   limitToLast,
   onChildAdded,
+  onChildRemoved,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
@@ -32,6 +34,9 @@ const firebaseConfig = {
   appId: "1:727825405027:web:cc370b641c71c299aed456",
   measurementId: "G-PWLGNSKB6N"
 };
+
+// Administrator UID
+const ADMIN_UID = "124puo6ZoxNVYj9wJG09kDPaSRX2";
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
@@ -60,6 +65,9 @@ if (
   let sending = false;
   let lastSentAt = 0;
   let stopMessagesListener = null;
+  let stopRemovedListener = null;
+
+  const messageElements = new Map();
 
   // Restore guest nickname
   try {
@@ -71,7 +79,15 @@ if (
     statusBox.textContent = message;
   }
 
-  // Create administrator login interface
+  function isAdmin() {
+    return Boolean(
+      currentUser &&
+      !currentUser.isAnonymous &&
+      currentUser.uid === ADMIN_UID
+    );
+  }
+
+  // Administrator login panel
   const adminPanel = document.createElement("div");
   adminPanel.style.cssText =
     "margin-bottom:18px;padding:14px;border:1px solid rgba(167,139,250,.35);border-radius:12px;background:rgba(167,139,250,.07);";
@@ -114,12 +130,14 @@ if (
       return;
     }
 
-    adminButton.textContent = "Google Account Connected";
-    adminInfo.hidden = false;
+    adminButton.textContent = isAdmin()
+      ? "Administrator Connected ✓"
+      : "Google Account Connected";
 
-    // UID is needed for the Firebase administrator security rule.
-    adminInfo.textContent =
-      "Google sign-in successful. Your Firebase UID: " + user.uid;
+    adminInfo.hidden = false;
+    adminInfo.textContent = isAdmin()
+      ? "Administrator verified. Your Firebase UID: " + user.uid
+      : "Google account connected, but this account is not an administrator.";
   }
 
   // Google administrator login
@@ -135,9 +153,7 @@ if (
 
       await signInWithPopup(auth, provider);
 
-      setStatus(
-        "Google account connected. Administrator authorization is not configured yet."
-      );
+      setStatus("Google account connected. Checking administrator access...");
     } catch (error) {
       console.error("Google admin login failed:", error);
 
@@ -156,32 +172,99 @@ if (
     }
   });
 
-  function addMessage(data) {
+  // Remove a deleted message from the page
+  function removeMessageFromPage(messageId) {
+    const item = messageElements.get(messageId);
+
+    if (item) {
+      item.remove();
+      messageElements.delete(messageId);
+    }
+  }
+
+  // Display a chat message
+  function addMessage(data, messageId) {
+    if (messageElements.has(messageId)) return;
+
     const item = document.createElement("div");
     item.style.cssText =
       "padding:12px;margin:8px 0;border-radius:10px;background:rgba(85,230,255,.07);";
+
+    const header = document.createElement("div");
+    header.style.cssText =
+      "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
 
     const name = document.createElement("strong");
     name.textContent = data.nickname || "Guest";
 
     const time = document.createElement("small");
-    time.style.cssText = "float:right;opacity:.6;";
+    time.style.cssText = "opacity:.6;";
 
     if (typeof data.timestamp === "number") {
       time.textContent =
         new Date(data.timestamp).toLocaleTimeString();
     }
 
+    header.append(name, time);
+
     const message = document.createElement("p");
     message.style.cssText =
       "margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;";
     message.textContent = data.text || "";
 
-    item.append(name, time, message);
+    item.append(header, message);
+
+    // Only the verified administrator sees Delete
+    if (isAdmin()) {
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "🗑 Delete";
+      deleteButton.style.cssText =
+        "margin-top:10px;padding:7px 12px;border:1px solid rgba(255,90,90,.5);border-radius:8px;background:rgba(255,70,70,.12);color:inherit;font-size:12px;font-weight:700;cursor:pointer;";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!isAdmin()) {
+          setStatus("Administrator access required.");
+          return;
+        }
+
+        if (!confirm("Delete this community message permanently?")) {
+          return;
+        }
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Deleting...";
+
+        try {
+          await remove(ref(db, "messages/" + messageId));
+          setStatus("Message deleted successfully.");
+        } catch (error) {
+          console.error("Message deletion failed:", error);
+          setStatus(
+            "Unable to delete message. Check administrator access."
+          );
+          deleteButton.disabled = false;
+          deleteButton.textContent = "🗑 Delete";
+        }
+      });
+
+      item.appendChild(deleteButton);
+    }
+
+    messageElements.set(messageId, item);
     messageList.appendChild(item);
 
     while (messageList.children.length > 50) {
-      messageList.removeChild(messageList.firstChild);
+      const oldest = messageList.firstElementChild;
+
+      for (const [key, element] of messageElements.entries()) {
+        if (element === oldest) {
+          messageElements.delete(key);
+          break;
+        }
+      }
+
+      oldest.remove();
     }
 
     messageList.scrollTop = messageList.scrollHeight;
@@ -197,10 +280,20 @@ if (
       stopMessagesListener = null;
     }
 
+    if (stopRemovedListener) {
+      stopRemovedListener();
+      stopRemovedListener = null;
+    }
+
+    messageElements.clear();
+    messageList.textContent = "";
+
     setStatus(
       user.isAnonymous
         ? "Connected! Choose a nickname and join the conversation."
-        : "Google account connected. Chat is ready."
+        : isAdmin()
+          ? "Administrator connected! You can moderate community messages."
+          : "Google account connected. Chat is ready."
     );
 
     sendButton.disabled = false;
@@ -211,18 +304,22 @@ if (
       limitToLast(50)
     );
 
-    messageList.textContent = "";
-
     stopMessagesListener = onChildAdded(
       messagesQuery,
       (snapshot) => {
-        addMessage(snapshot.val() || {});
+        addMessage(snapshot.val() || {}, snapshot.key);
       },
       (error) => {
         console.error(error);
-        setStatus(
-          "Unable to load messages. Please refresh the page."
-        );
+        setStatus("Unable to load messages. Please refresh the page.");
+      }
+    );
+
+    // Keep the page updated when an administrator deletes a message
+    stopRemovedListener = onChildRemoved(
+      messagesQuery,
+      (snapshot) => {
+        removeMessageFromPage(snapshot.key);
       }
     );
   }
@@ -261,23 +358,17 @@ if (
     const message = messageInput.value.trim();
 
     if (!nickname || nickname.length > 24) {
-      setStatus(
-        "Please enter a nickname (maximum 24 characters)."
-      );
+      setStatus("Please enter a nickname (maximum 24 characters).");
       return;
     }
 
     if (!message || message.length > 500) {
-      setStatus(
-        "Messages must contain 1 to 500 characters."
-      );
+      setStatus("Messages must contain 1 to 500 characters.");
       return;
     }
 
     if (Date.now() - lastSentAt < 1500) {
-      setStatus(
-        "Please wait a moment before sending another message."
-      );
+      setStatus("Please wait a moment before sending another message.");
       return;
     }
 
@@ -305,9 +396,7 @@ if (
       setStatus("Message sent!");
     } catch (error) {
       console.error("Message sending failed:", error);
-      setStatus(
-        "Message could not be sent. Please try again."
-      );
+      setStatus("Message could not be sent. Please try again.");
     } finally {
       sending = false;
       sendButton.disabled = false;
