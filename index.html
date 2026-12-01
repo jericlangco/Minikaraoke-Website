@@ -32,14 +32,11 @@
 </style>
 </head>
 <body>
+
 <!-- MK SIGNATURE LOADING SCREEN -->
 <div id="mkLoader" role="status" aria-live="polite">
   <div class="mk-loader-content">
-    <img
-      src="assets/mk-signature.svg"
-      alt="MK Signature"
-      class="mk-loader-logo"
-    >
+    <img src="assets/mk-signature.svg" alt="MK Signature" class="mk-loader-logo">
     <h2>MINI KARAOKE</h2>
     <p>GETTING THINGS READY...</p>
     <div class="mk-loader-track">
@@ -61,13 +58,11 @@
     visibility: visible;
     transition: opacity .5s ease, visibility .5s ease;
   }
-
   #mkLoader.mk-hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
   }
-
   .mk-loader-content {
     width: 85%;
     max-width: 320px;
@@ -75,14 +70,12 @@
     color: white;
     font-family: Arial, sans-serif;
   }
-
   .mk-loader-logo {
     width: 150px;
     height: 150px;
     object-fit: contain;
     animation: mkPulse 1.5s ease-in-out infinite;
   }
-
   .mk-loader-content h2 {
     margin: 18px 0 8px;
     font-size: 23px;
@@ -90,13 +83,11 @@
     color: #fff;
     text-shadow: 0 0 12px #00eaff, 0 0 18px #ff00e6;
   }
-
   .mk-loader-content p {
     font-size: 11px;
     letter-spacing: 2px;
     color: #b9dfff;
   }
-
   .mk-loader-track {
     width: 100%;
     height: 5px;
@@ -105,7 +96,6 @@
     border-radius: 10px;
     background: #383052;
   }
-
   .mk-loader-progress {
     width: 40%;
     height: 100%;
@@ -113,16 +103,13 @@
     background: linear-gradient(90deg, #00eaff, #ff00e6);
     animation: mkLoading 1.3s ease-in-out infinite;
   }
-
   @keyframes mkPulse {
     50% { transform: scale(1.08); }
   }
-
   @keyframes mkLoading {
     0% { transform: translateX(-110%); }
     100% { transform: translateX(270%); }
   }
-
   @media (prefers-reduced-motion: reduce) {
     .mk-loader-logo,
     .mk-loader-progress {
@@ -135,9 +122,7 @@
   window.addEventListener("load", function () {
     setTimeout(function () {
       const loader = document.getElementById("mkLoader");
-      if (loader) {
-        loader.classList.add("mk-hidden");
-      }
+      if (loader) loader.classList.add("mk-hidden");
     }, 400);
   });
 </script>
@@ -151,70 +136,92 @@
   <span>MINI KARAOKE<small>OFFICIAL PROJECT WEBSITE</small></span>
 </a>
 <nav aria-label="Main navigation">
-<a href="index.html" aria-current="page">Home</a><a href="#download">Download</a><a href="changelog.html">What's New</a><a href="features.html">Features</a><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
+<a href="index.html" aria-current="page">Home</a>
+<a href="#download">Download</a>
+<a href="changelog.html">What's New</a>
+<a href="features.html">Features</a>
+<a href="#community-chat">Community</a>
+<a href="about.html">About</a>
+<a href="faq.html">FAQ</a>
+<a href="contact.html">Contact</a>
 </nav>
 </header>
+
 <main>
 <section class="hero">
-<div class="author" style="margin-bottom: 18px;"><img class="author-photo" src="author.jpg" alt="Jeric Langco" style="width:80px;height:80px;"><div><div class="author-label" style="font-size:11px;">Created and maintained by</div><div class="author-name" style="font-size:22px;">Jeric Langco</div></div></div>
+<div class="author" style="margin-bottom: 18px;">
+<img class="author-photo" src="author.jpg" alt="Jeric Langco" style="width:80px;height:80px;">
+<div>
+<div class="author-label" style="font-size:11px;">Created and maintained by</div>
+<div class="author-name" style="font-size:22px;">Jeric Langco</div>
+</div>
+</div>
+
 <span class="eyebrow">♪ ANDROID KARAOKE PROJECT</span>
 <h1>Your music.<br><span class="gradient">Your moment.</span></h1>
 <p class="lead">Discover Mini Karaoke, download the latest Android release, and find helpful information about the project.</p>
 
 <div class="panel" id="download">
-<div class="panel-top"><span>MINI KARAOKE · ANDROID APK</span><span class="pill" id="releaseBadge">CHECKING RELEASE</span></div>
+<div class="panel-top">
+<span>MINI KARAOKE · ANDROID APK</span>
+<span class="pill" id="releaseBadge">CHECKING RELEASE</span>
+</div>
 
 <!-- NEW VERSION NOTIFICATION -->
 <div id="newVersionNotice" hidden role="status" aria-live="polite"
 style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:15px 16px;border:1px solid #a78bfa66;border-radius:14px;background:linear-gradient(120deg,rgba(85,230,255,.10),rgba(167,139,250,.12));">
 
-  <div style="flex:1;min-width:160px;">
-    <strong style="display:block;color:#a78bfa;font-size:12px;letter-spacing:1.2px;">🎉 NEW VERSION AVAILABLE</strong>
-    <span id="newVersionMessage" style="display:block;margin-top:5px;font-size:13px;">A new Mini Karaoke version has been released.</span>
-  </div>
+<div style="flex:1;min-width:160px;">
+<strong style="display:block;color:#a78bfa;font-size:12px;letter-spacing:1.2px;">🎉 NEW VERSION AVAILABLE</strong>
+<span id="newVersionMessage" style="display:block;margin-top:5px;font-size:13px;">A new Mini Karaoke version has been released.</span>
+</div>
 
-  <div style="display:flex;align-items:center;gap:8px;">
-    <a id="newVersionDownload"
-       href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
-       target="_blank" rel="noopener"
-       style="display:inline-block;padding:9px 13px;border-radius:9px;background:#55e6ff;color:#080b16;font-size:12px;font-weight:800;text-decoration:none;">
-       Download Now
-    </a>
+<div style="display:flex;align-items:center;gap:8px;">
+<a id="newVersionDownload"
+href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
+target="_blank" rel="noopener"
+style="display:inline-block;padding:9px 13px;border-radius:9px;background:#55e6ff;color:#080b16;font-size:12px;font-weight:800;text-decoration:none;">
+Download Now
+</a>
 
-    <button id="dismissNewVersion" type="button"
-       aria-label="Dismiss new version notification"
-       style="width:34px;height:34px;border:1px solid #ffffff33;border-radius:9px;background:transparent;color:inherit;font-size:20px;cursor:pointer;">
-       ×
-    </button>
-  </div>
+<button id="dismissNewVersion" type="button"
+aria-label="Dismiss new version notification"
+style="width:34px;height:34px;border:1px solid #ffffff33;border-radius:9px;background:transparent;color:inherit;font-size:20px;cursor:pointer;">
+×
+</button>
+</div>
 </div>
 
 <div class="version">Latest release: <strong id="version">Checking…</strong></div>
+
 <div class="release-meta" aria-label="Latest APK details">
-  <div><span>RELEASE DATE</span><strong id="releaseDate">Checking…</strong></div>
-  <div><span>APK FILE SIZE</span><strong id="fileSize">Checking…</strong></div>
-  <div><span>DOWNLOAD</span><strong id="assetName">Checking…</strong></div>
+<div><span>RELEASE DATE</span><strong id="releaseDate">Checking…</strong></div>
+<div><span>APK FILE SIZE</span><strong id="fileSize">Checking…</strong></div>
+<div><span>DOWNLOAD</span><strong id="assetName">Checking…</strong></div>
 </div>
 
 <!-- APK DOWNLOAD COUNTER -->
 <div class="download-count" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:15px 18px;border:1px solid #55e6ff33;border-radius:14px;background:rgba(85,230,255,.06);">
-  <div>
-    <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:#55e6ff;">TOTAL APK DOWNLOADS</div>
-    <small id="downloadCounterNote" style="display:block;margin-top:5px;opacity:.7;">Loading GitHub statistics…</small>
-  </div>
-  <strong id="downloadCounter" style="font-size:25px;color:#55e6ff;">Loading…</strong>
+<div>
+<div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:#55e6ff;">TOTAL APK DOWNLOADS</div>
+<small id="downloadCounterNote" style="display:block;margin-top:5px;opacity:.7;">Loading GitHub statistics…</small>
+</div>
+<strong id="downloadCounter" style="font-size:25px;color:#55e6ff;">Loading…</strong>
 </div>
 
 <a class="download" id="downloadButton" href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest" target="_blank" rel="noopener">↓ Open Latest GitHub Release</a>
 
 <button type="button"
-  onclick="window.location.reload()"
-  style="display:block;margin:12px auto;padding:10px 20px;border:1px solid #55e6ff66;border-radius:30px;background:#55e6ff12;color:#55e6ff;font-weight:700;cursor:pointer;">
-  ↻ Check Again
+onclick="window.location.reload()"
+style="display:block;margin:12px auto;padding:10px 20px;border:1px solid #55e6ff66;border-radius:30px;background:#55e6ff12;color:#55e6ff;font-weight:700;cursor:pointer;">
+↻ Check Again
 </button>
 
 <div class="status" id="status" aria-live="polite">Loading the latest published release from GitHub…</div>
-<div class="release-notes-wrap"><div class="release-notes-title">WHAT’S NEW</div><div class="release-notes" id="releaseNotes">Release notes will appear here when available.</div></div>
+<div class="release-notes-wrap">
+<div class="release-notes-title">WHAT’S NEW</div>
+<div class="release-notes" id="releaseNotes">Release notes will appear here when available.</div>
+</div>
 <div class="small">Release information is retrieved automatically from jericlangco/Minikaraoke-Update. Android will ask you to confirm installation after downloading.</div>
 </div>
 
@@ -229,66 +236,148 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 
 <!-- DEVICE COMPATIBILITY CHECKER -->
 <section class="section" id="device-checker">
-  <div class="section-head">
-    <h2>Device Compatibility Checker</h2>
-    <p>Check your device and browser before downloading Mini Karaoke.</p>
-  </div>
+<div class="section-head">
+<h2>Device Compatibility Checker</h2>
+<p>Check your device and browser before downloading Mini Karaoke.</p>
+</div>
 
-  <div class="panel" style="padding:20px;">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-      <div style="font-size:32px;">📱</div>
-      <div>
-        <strong style="display:block;font-size:17px;">Your Device Report</strong>
-        <small style="opacity:.7;">Based on your current browser</small>
-      </div>
-    </div>
+<div class="panel" style="padding:20px;">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+<div style="font-size:32px;">📱</div>
+<div>
+<strong style="display:block;font-size:17px;">Your Device Report</strong>
+<small style="opacity:.7;">Based on your current browser</small>
+</div>
+</div>
 
-    <div id="mkDeviceResults" aria-live="polite">
-      <p class="small">Checking your device...</p>
-    </div>
+<div id="mkDeviceResults" aria-live="polite">
+<p class="small">Checking your device...</p>
+</div>
 
-    <div id="mkDeviceStatus"
-      style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(85,230,255,.08);">
-      <strong>Preparing compatibility report...</strong>
-    </div>
+<div id="mkDeviceStatus"
+style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(85,230,255,.08);">
+<strong>Preparing compatibility report...</strong>
+</div>
 
-    <button type="button" id="mkRunDeviceCheck"
-      style="display:block;width:100%;margin-top:16px;padding:12px;border:1px solid #55e6ff66;border-radius:10px;background:#55e6ff12;color:#55e6ff;font-weight:800;cursor:pointer;">
-      ↻ Check My Device Again
-    </button>
+<button type="button" id="mkRunDeviceCheck"
+style="display:block;width:100%;margin-top:16px;padding:12px;border:1px solid #55e6ff66;border-radius:10px;background:#55e6ff12;color:#55e6ff;font-weight:800;cursor:pointer;">
+↻ Check My Device Again
+</button>
 
-    <a id="mkDeviceDownload"
-      href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
-      target="_blank" rel="noopener"
-      style="display:none;text-align:center;margin-top:12px;padding:12px;border-radius:10px;background:#55e6ff;color:#080b16;font-weight:800;text-decoration:none;">
-      ↓ Download Latest Mini Karaoke APK
-    </a>
+<a id="mkDeviceDownload"
+href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
+target="_blank" rel="noopener"
+style="display:none;text-align:center;margin-top:12px;padding:12px;border-radius:10px;background:#55e6ff;color:#080b16;font-weight:800;text-decoration:none;">
+↓ Download Latest Mini Karaoke APK
+</a>
 
-    <p class="small" style="margin-top:14px;">
-      Note: This check reports browser-detectable information only. It cannot verify APK CPU architecture, Android installation permissions, or guarantee that the app will install.
-    </p>
-  </div>
+<p class="small" style="margin-top:14px;">
+Note: This check reports browser-detectable information only. It cannot verify APK CPU architecture, Android installation permissions, or guarantee that the app will install.
+</p>
+</div>
+</section>
+
+<!-- MINI KARAOKE COMMUNITY CHAT -->
+<section class="section" id="community-chat">
+<div class="section-head">
+<h2>Mini Karaoke Community</h2>
+<p>Connect with other Mini Karaoke users and share your conversations!</p>
+</div>
+
+<div class="panel" style="padding:20px;">
+
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+<div style="font-size:32px;">💬</div>
+<div>
+<strong style="display:block;font-size:18px;">Public Chatroom</strong>
+<small style="opacity:.7;">Meet the Mini Karaoke community</small>
+</div>
+</div>
+
+<div id="mkCommunityStatus"
+role="status"
+aria-live="polite"
+style="padding:12px;border-radius:10px;background:rgba(85,230,255,.08);margin-bottom:16px;">
+Connecting to community chat...
+</div>
+
+<div id="mkCommunityMessages"
+aria-live="polite"
+style="height:320px;overflow-y:auto;padding:10px;border-radius:12px;background:rgba(0,0,0,.18);margin-bottom:16px;">
+<p class="small">Loading messages...</p>
+</div>
+
+<form id="mkCommunityForm">
+
+<label for="mkCommunityNickname"
+style="display:block;margin-bottom:7px;font-weight:700;">
+Your nickname
+</label>
+
+<input
+id="mkCommunityNickname"
+type="text"
+maxlength="24"
+placeholder="Enter your nickname"
+required
+style="width:100%;padding:12px;border-radius:10px;margin-bottom:14px;">
+
+<label for="mkCommunityMessage"
+style="display:block;margin-bottom:7px;font-weight:700;">
+Your message
+</label>
+
+<textarea
+id="mkCommunityMessage"
+maxlength="500"
+rows="3"
+placeholder="Write something..."
+required
+style="width:100%;padding:12px;border-radius:10px;resize:vertical;"></textarea>
+
+<button
+id="mkCommunitySend"
+type="submit"
+disabled
+style="width:100%;padding:13px;margin-top:12px;border:0;border-radius:10px;background:#55e6ff;color:#080b16;font-weight:800;cursor:pointer;">
+Send Message
+</button>
+
+</form>
+
+<p class="small" style="margin-top:14px;">
+Please be respectful. Do not share passwords, private information, or harmful content.
+</p>
+
+</div>
 </section>
 
 <section class="section screenshot-gallery" id="screenshots" aria-labelledby="gallery-title">
-<div class="section-head"><h2 id="gallery-title">Mini Karaoke in action</h2><p>Take a closer look at the app's library, settings and karaoke player.</p></div>
+<div class="section-head">
+<h2 id="gallery-title">Mini Karaoke in action</h2>
+<p>Take a closer look at the app's library, settings and karaoke player.</p>
+</div>
+
 <div class="gallery-grid">
-  <button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-library.jpg" data-gallery-alt="Mini Karaoke song library showing the loaded song list"><img src="assets/gallery-library.jpg" alt="Mini Karaoke song library" loading="lazy"><span class="gallery-caption"><strong>Song Library</strong><small>Browse your karaoke collection</small></span></button>
-  <button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-search.jpg" data-gallery-alt="Mini Karaoke song search results"><img src="assets/gallery-search.jpg" alt="Mini Karaoke song search" loading="lazy"><span class="gallery-caption"><strong>Song Search</strong><small>Find songs quickly</small></span></button>
-  <button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-settings.jpg" data-gallery-alt="Mini Karaoke settings screen"><img src="assets/gallery-settings.jpg" alt="Mini Karaoke settings" loading="lazy"><span class="gallery-caption"><strong>App Settings</strong><small>Personalize your experience</small></span></button>
-  <button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-player.jpg" data-gallery-alt="Mini Karaoke portrait player with lyrics and controls"><img src="assets/gallery-player.jpg" alt="Mini Karaoke portrait karaoke player" loading="lazy"><span class="gallery-caption"><strong>Karaoke Player</strong><small>Lyrics and playback controls</small></span></button>
-  <button class="gallery-item gallery-wide" type="button" data-gallery-src="assets/gallery-landscape.jpg" data-gallery-alt="Mini Karaoke landscape lyrics playback screen"><img src="assets/gallery-landscape.jpg" alt="Mini Karaoke landscape lyrics screen" loading="lazy"><span class="gallery-caption"><strong>Landscape Lyrics</strong><small>Enjoy karaoke on a wider screen</small></span></button>
+<button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-library.jpg" data-gallery-alt="Mini Karaoke song library showing the loaded song list"><img src="assets/gallery-library.jpg" alt="Mini Karaoke song library" loading="lazy"><span class="gallery-caption"><strong>Song Library</strong><small>Browse your karaoke collection</small></span></button>
+<button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-search.jpg" data-gallery-alt="Mini Karaoke song search results"><img src="assets/gallery-search.jpg" alt="Mini Karaoke song search" loading="lazy"><span class="gallery-caption"><strong>Song Search</strong><small>Find songs quickly</small></span></button>
+<button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-settings.jpg" data-gallery-alt="Mini Karaoke settings screen"><img src="assets/gallery-settings.jpg" alt="Mini Karaoke settings" loading="lazy"><span class="gallery-caption"><strong>App Settings</strong><small>Personalize your experience</small></span></button>
+<button class="gallery-item gallery-tall" type="button" data-gallery-src="assets/gallery-player.jpg" data-gallery-alt="Mini Karaoke portrait player with lyrics and controls"><img src="assets/gallery-player.jpg" alt="Mini Karaoke portrait karaoke player" loading="lazy"><span class="gallery-caption"><strong>Karaoke Player</strong><small>Lyrics and playback controls</small></span></button>
+<button class="gallery-item gallery-wide" type="button" data-gallery-src="assets/gallery-landscape.jpg" data-gallery-alt="Mini Karaoke landscape lyrics playback screen"><img src="assets/gallery-landscape.jpg" alt="Mini Karaoke landscape lyrics screen" loading="lazy"><span class="gallery-caption"><strong>Landscape Lyrics</strong><small>Enjoy karaoke on a wider screen</small></span></button>
 </div>
 </section>
 
 <div class="gallery-lightbox" id="galleryLightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
-  <button class="gallery-close" type="button" aria-label="Close screenshot preview">×</button>
-  <img id="galleryPreview" src="" alt="">
-  <p class="gallery-help">Tap outside the image or press Escape to close</p>
+<button class="gallery-close" type="button" aria-label="Close screenshot preview">×</button>
+<img id="galleryPreview" src="" alt="">
+<p class="gallery-help">Tap outside the image or press Escape to close</p>
 </div>
 
 <section class="section">
-<div class="section-head"><h2>Everything in one place</h2><p>Quick access to Mini Karaoke project information.</p></div>
+<div class="section-head">
+<h2>Everything in one place</h2>
+<p>Quick access to Mini Karaoke project information.</p>
+</div>
 <div class="grid">
 <article class="card"><div class="ico">📥</div><h3>APK Download</h3><p>Download the latest published Android installer directly from GitHub Releases.</p></article>
 <article class="card"><div class="ico">✨</div><h3>Release History</h3><p>Review version information and release notes.</p></article>
@@ -297,7 +386,10 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 </section>
 
 <section class="section">
-<div class="section-head"><h2>How to install</h2><p>A simple guide for Android devices.</p></div>
+<div class="section-head">
+<h2>How to install</h2>
+<p>A simple guide for Android devices.</p>
+</div>
 <ol class="steps">
 <li>Tap the Download APK button.</li>
 <li>Wait for the APK file to finish downloading.</li>
@@ -309,7 +401,10 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 </section>
 
 <section class="section">
-<div class="section-head"><h2>Explore the project</h2><p>Learn more about the app and its creator.</p></div>
+<div class="section-head">
+<h2>Explore the project</h2>
+<p>Learn more about the app and its creator.</p>
+</div>
 <p><a class="text-link" href="changelog.html">View version history</a> · <a class="text-link" href="features.html">Explore project information</a> · <a class="text-link" href="about.html">Meet the developer</a> · <a class="text-link" href="faq.html">Frequently asked questions</a></p>
 </section>
 </main>
@@ -350,8 +445,10 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
     });
   }
 })();
+</script>
 
-// Automatically display the latest stable GitHub release and its APK asset.
+<!-- Automatically display the latest stable GitHub release and its APK asset. -->
+<script>
 (async () => {
   const repoApi = 'https://api.github.com/repos/jericlangco/Minikaraoke-Update/releases/latest';
   const releasesPage = 'https://github.com/jericlangco/Minikaraoke-Update/releases/latest';
@@ -423,40 +520,24 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 
     try {
       lastSeenRelease = localStorage.getItem(storageKey);
-
-      // First visit: save the current release as the baseline.
-      if (!lastSeenRelease) {
-        localStorage.setItem(storageKey, tag);
-      }
-    } catch (storageError) {
-      // Notification still works for this visit if storage is unavailable.
-    }
+      if (!lastSeenRelease) localStorage.setItem(storageKey, tag);
+    } catch (storageError) {}
 
     if (lastSeenRelease && lastSeenRelease !== tag) {
       noticeMessage.textContent = 'Mini Karaoke ' + tag + ' is now available.';
+      noticeDownload.href = apk && apk.browser_download_url
+        ? apk.browser_download_url
+        : releasesPage;
 
-      noticeDownload.href =
-        apk && apk.browser_download_url
-          ? apk.browser_download_url
-          : releasesPage;
-
-      // Reveal the notification.
       notice.hidden = false;
       notice.style.display = 'flex';
 
-      // Remember the version when the visitor downloads it.
       noticeDownload.addEventListener('click', () => {
-        try {
-          localStorage.setItem(storageKey, tag);
-        } catch (storageError) {}
+        try { localStorage.setItem(storageKey, tag); } catch (storageError) {}
       }, { once: true });
 
-      // Remember the version when the visitor dismisses it.
       dismissNotice.addEventListener('click', () => {
-        try {
-          localStorage.setItem(storageKey, tag);
-        } catch (storageError) {}
-
+        try { localStorage.setItem(storageKey, tag); } catch (storageError) {}
         notice.hidden = true;
         notice.style.display = 'none';
       }, { once: true });
@@ -489,8 +570,10 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
     );
   }
 })();
+</script>
 
-// Load total APK download counts from all GitHub Releases pages.
+<!-- Load total APK download counts from all GitHub Releases pages. -->
+<script>
 (async () => {
   const counter = document.getElementById('downloadCounter');
   const note = document.getElementById('downloadCounterNote');
@@ -536,9 +619,12 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
   }
 })();
 </script>
+
 </div>
 
 <script src="device-checker.js" defer></script>
 <script src="chat-widget.js" defer></script>
+<script type="module" src="community-chat.js"></script>
+
 </body>
 </html>
