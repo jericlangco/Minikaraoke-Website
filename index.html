@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -169,16 +170,30 @@
   <div><span>APK FILE SIZE</span><strong id="fileSize">Checking…</strong></div>
   <div><span>DOWNLOAD</span><strong id="assetName">Checking…</strong></div>
 </div>
+
+<!-- APK DOWNLOAD COUNTER -->
+<div class="download-count" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:15px 18px;border:1px solid #55e6ff33;border-radius:14px;background:rgba(85,230,255,.06);">
+  <div>
+    <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:#55e6ff;">TOTAL APK DOWNLOADS</div>
+    <small id="downloadCounterNote" style="display:block;margin-top:5px;opacity:.7;">Loading GitHub statistics…</small>
+  </div>
+  <strong id="downloadCounter" style="font-size:25px;color:#55e6ff;">Loading…</strong>
+</div>
+
 <a class="download" id="downloadButton" href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest" target="_blank" rel="noopener">↓ Open Latest GitHub Release</a>
-  <button type="button"
+
+<button type="button"
   onclick="window.location.reload()"
   style="display:block;margin:12px auto;padding:10px 20px;border:1px solid #55e6ff66;border-radius:30px;background:#55e6ff12;color:#55e6ff;font-weight:700;cursor:pointer;">
   ↻ Check Again
 </button>
-  <div class="status" id="status" aria-live="polite">Loading the latest published release from GitHub…</div>
+
+<div class="status" id="status" aria-live="polite">Loading the latest published release from GitHub…</div>
 <div class="release-notes-wrap"><div class="release-notes-title">WHAT’S NEW</div><div class="release-notes" id="releaseNotes">Release notes will appear here when available.</div></div>
 <div class="small">Release information is retrieved automatically from jericlangco/Minikaraoke-Update. Android will ask you to confirm installation after downloading.</div>
-</div><div class="panel" id="website-apk">
+</div>
+
+<div class="panel" id="website-apk">
 <div class="panel-top"><span>MINI KARAOKE WEBSITE · ANDROID APK</span><span class="pill">ANDROID APP</span></div>
 <div class="version">Mini Karaoke Website <strong>Android app</strong></div>
 <p class="small">Install the Mini Karaoke website as a separate Android app on your phone or tablet.</p>
@@ -186,6 +201,7 @@
 <div class="small">Android may ask you to allow installation from your browser or file manager.</div>
 </div>
 </section>
+
 <section class="section screenshot-gallery" id="screenshots" aria-labelledby="gallery-title">
 <div class="section-head"><h2 id="gallery-title">Mini Karaoke in action</h2><p>Take a closer look at the app's library, settings and karaoke player.</p></div>
 <div class="gallery-grid">
@@ -196,11 +212,13 @@
   <button class="gallery-item gallery-wide" type="button" data-gallery-src="assets/gallery-landscape.jpg" data-gallery-alt="Mini Karaoke landscape lyrics playback screen"><img src="assets/gallery-landscape.jpg" alt="Mini Karaoke landscape lyrics screen" loading="lazy"><span class="gallery-caption"><strong>Landscape Lyrics</strong><small>Enjoy karaoke on a wider screen</small></span></button>
 </div>
 </section>
+
 <div class="gallery-lightbox" id="galleryLightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
   <button class="gallery-close" type="button" aria-label="Close screenshot preview">×</button>
   <img id="galleryPreview" src="" alt="">
   <p class="gallery-help">Tap outside the image or press Escape to close</p>
 </div>
+
 <section class="section">
 <div class="section-head"><h2>Everything in one place</h2><p>Quick access to Mini Karaoke project information.</p></div>
 <div class="grid">
@@ -209,30 +227,44 @@
 <article class="card"><div class="ico">📱</div><h3>Installation Guide</h3><p>Follow the basic steps for installing an APK on Android.</p></article>
 </div>
 </section>
+
 <section class="section">
 <div class="section-head"><h2>How to install</h2><p>A simple guide for Android devices.</p></div>
 <ol class="steps">
-<li>Tap the Download APK button.</li><li>Wait for the APK file to finish downloading.</li><li>Open the downloaded APK from your browser or file manager.</li>
-<li>If Android asks, allow your browser or file manager to install unknown apps.</li><li>Return to the installer and follow Android's prompts.</li>
+<li>Tap the Download APK button.</li>
+<li>Wait for the APK file to finish downloading.</li>
+<li>Open the downloaded APK from your browser or file manager.</li>
+<li>If Android asks, allow your browser or file manager to install unknown apps.</li>
+<li>Return to the installer and follow Android's prompts.</li>
 </ol>
 <p class="small">Only install APK files from sources you trust. Android may show security warnings for apps installed outside Google Play.</p>
 </section>
+
 <section class="section">
 <div class="section-head"><h2>Explore the project</h2><p>Learn more about the app and its creator.</p></div>
 <p><a class="text-link" href="changelog.html">View version history</a> · <a class="text-link" href="features.html">Explore project information</a> · <a class="text-link" href="about.html">Meet the developer</a> · <a class="text-link" href="faq.html">Frequently asked questions</a></p>
 </section>
 </main>
+
 <footer>© <span data-year></span> Mini Karaoke · Website by Jeric Langco</footer>
+
 <script>
 (() => {
   const year = document.querySelector('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
+
   // Screenshot gallery preview
   const lightbox = document.getElementById('galleryLightbox');
   const preview = document.getElementById('galleryPreview');
   const close = lightbox && lightbox.querySelector('.gallery-close');
+
   if (lightbox && preview && close) {
-    const closeBox = () => { lightbox.hidden = true; preview.removeAttribute('src'); document.body.classList.remove('gallery-open'); };
+    const closeBox = () => {
+      lightbox.hidden = true;
+      preview.removeAttribute('src');
+      document.body.classList.remove('gallery-open');
+    };
+
     document.querySelectorAll('[data-gallery-src]').forEach(item => item.addEventListener('click', () => {
       preview.src = item.dataset.gallerySrc;
       preview.alt = item.dataset.galleryAlt || 'Mini Karaoke screenshot';
@@ -240,28 +272,46 @@
       document.body.classList.add('gallery-open');
       close.focus();
     }));
+
     close.addEventListener('click', closeBox);
-    lightbox.addEventListener('click', event => { if (event.target === lightbox) closeBox(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !lightbox.hidden) closeBox(); });
+    lightbox.addEventListener('click', event => {
+      if (event.target === lightbox) closeBox();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !lightbox.hidden) closeBox();
+    });
   }
 })();
+
 // Automatically display the latest stable GitHub release and its APK asset.
 (async () => {
   const repoApi = 'https://api.github.com/repos/jericlangco/Minikaraoke-Update/releases/latest';
   const releasesPage = 'https://github.com/jericlangco/Minikaraoke-Update/releases/latest';
   const byId = id => document.getElementById(id);
+
   const formatDate = value => {
     if (!value) return 'Not listed';
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? 'Not listed' : date.toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
+    return Number.isNaN(date.getTime())
+      ? 'Not listed'
+      : date.toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
   };
+
   const formatSize = bytes => {
     if (!Number.isFinite(bytes) || bytes <= 0) return 'Not listed';
     const units = ['B', 'KB', 'MB', 'GB'];
     let size = bytes, unit = 0;
-    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit++;
+    }
     return size.toFixed(unit === 0 ? 0 : 2) + ' ' + units[unit];
   };
+
   const fallback = message => {
     byId('version').textContent = 'See latest release';
     byId('releaseDate').textContent = 'Unavailable';
@@ -273,17 +323,33 @@
     byId('status').textContent = message;
     byId('releaseNotes').textContent = 'Open the GitHub release page to read the published notes.';
   };
+
   try {
-    const response = await fetch(repoApi, {headers:{Accept:'application/vnd.github+json'}});
-    if (!response.ok) throw new Error(response.status === 404 ? 'No published stable release was found.' : 'GitHub release information is temporarily unavailable.');
+    const response = await fetch(repoApi, {
+      headers: { Accept: 'application/vnd.github+json' }
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 404
+          ? 'No published stable release was found.'
+          : 'GitHub release information is temporarily unavailable.'
+      );
+    }
+
     const release = await response.json();
     const tag = release.tag_name || release.name || 'Latest';
     const assets = Array.isArray(release.assets) ? release.assets : [];
-    const apk = assets.find(asset => typeof asset.name === 'string' && asset.name.toLowerCase().endsWith('.apk'));
+    const apk = assets.find(asset =>
+      typeof asset.name === 'string' && asset.name.toLowerCase().endsWith('.apk')
+    );
+
     byId('version').textContent = tag;
     byId('releaseDate').textContent = formatDate(release.published_at || release.created_at);
     byId('releaseBadge').textContent = release.prerelease ? 'PRE-RELEASE' : 'LATEST RELEASE';
-    byId('releaseNotes').textContent = (release.body || '').trim() || 'No release notes were provided for this version.';
+    byId('releaseNotes').textContent =
+      (release.body || '').trim() || 'No release notes were provided for this version.';
+
     if (apk && apk.browser_download_url) {
       byId('fileSize').textContent = formatSize(apk.size);
       byId('assetName').textContent = apk.name;
@@ -295,14 +361,66 @@
       byId('assetName').textContent = 'Not found';
       byId('downloadButton').href = releasesPage;
       byId('downloadButton').textContent = 'Open Latest GitHub Release';
-      byId('status').textContent = 'The latest release exists, but no APK asset was found. Check its Assets on GitHub.';
+      byId('status').textContent =
+        'The latest release exists, but no APK asset was found. Check its Assets on GitHub.';
     }
   } catch (error) {
-    fallback((error && error.message ? error.message : 'Could not load GitHub release information.') + ' Use the GitHub Releases link to check manually.');
+    fallback(
+      (error && error.message ? error.message : 'Could not load GitHub release information.') +
+      ' Use the GitHub Releases link to check manually.'
+    );
+  }
+})();
+
+// Load total APK download counts from all GitHub Releases pages.
+(async () => {
+  const counter = document.getElementById('downloadCounter');
+  const note = document.getElementById('downloadCounterNote');
+
+  try {
+    let total = 0;
+    let releaseCount = 0;
+    let page = 1;
+
+    while (true) {
+      const response = await fetch(
+        'https://api.github.com/repos/jericlangco/Minikaraoke-Update/releases?per_page=100&page=' + page,
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+
+      if (!response.ok) throw new Error('GitHub unavailable');
+
+      const releases = await response.json();
+      if (!Array.isArray(releases)) throw new Error('Invalid GitHub response');
+
+      releaseCount += releases.length;
+
+      releases.forEach(release => {
+        (release.assets || []).forEach(asset => {
+          if (
+            typeof asset.name === 'string' &&
+            asset.name.toLowerCase().endsWith('.apk')
+          ) {
+            total += Number(asset.download_count) || 0;
+          }
+        });
+      });
+
+      if (releases.length < 100) break;
+      page++;
+    }
+
+    counter.textContent = total.toLocaleString();
+    note.textContent = 'APK downloads across ' + releaseCount + ' releases';
+  } catch (error) {
+    counter.textContent = 'Unavailable';
+    note.textContent = 'GitHub download statistics could not be loaded.';
   }
 })();
 </script>
 </div>
-  <script src="chat-widget.js" defer></script>
+
+<script src="chat-widget.js" defer></script>
 </body>
-</html>
+                                                                                                                                                       </html>
+                                                                                                                                                       
