@@ -40,10 +40,8 @@
       alt="MK Signature"
       class="mk-loader-logo"
     >
-
     <h2>MINI KARAOKE</h2>
     <p>GETTING THINGS READY...</p>
-
     <div class="mk-loader-track">
       <div class="mk-loader-progress"></div>
     </div>
@@ -162,8 +160,35 @@
 <span class="eyebrow">♪ ANDROID KARAOKE PROJECT</span>
 <h1>Your music.<br><span class="gradient">Your moment.</span></h1>
 <p class="lead">Discover Mini Karaoke, download the latest Android release, and find helpful information about the project.</p>
+
 <div class="panel" id="download">
 <div class="panel-top"><span>MINI KARAOKE · ANDROID APK</span><span class="pill" id="releaseBadge">CHECKING RELEASE</span></div>
+
+<!-- NEW VERSION NOTIFICATION -->
+<div id="newVersionNotice" hidden role="status" aria-live="polite"
+style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:15px 16px;border:1px solid #a78bfa66;border-radius:14px;background:linear-gradient(120deg,rgba(85,230,255,.10),rgba(167,139,250,.12));">
+
+  <div style="flex:1;min-width:160px;">
+    <strong style="display:block;color:#a78bfa;font-size:12px;letter-spacing:1.2px;">🎉 NEW VERSION AVAILABLE</strong>
+    <span id="newVersionMessage" style="display:block;margin-top:5px;font-size:13px;">A new Mini Karaoke version has been released.</span>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;">
+    <a id="newVersionDownload"
+       href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
+       target="_blank" rel="noopener"
+       style="display:inline-block;padding:9px 13px;border-radius:9px;background:#55e6ff;color:#080b16;font-size:12px;font-weight:800;text-decoration:none;">
+       Download Now
+    </a>
+
+    <button id="dismissNewVersion" type="button"
+       aria-label="Dismiss new version notification"
+       style="width:34px;height:34px;border:1px solid #ffffff33;border-radius:9px;background:transparent;color:inherit;font-size:20px;cursor:pointer;">
+       ×
+    </button>
+  </div>
+</div>
+
 <div class="version">Latest release: <strong id="version">Checking…</strong></div>
 <div class="release-meta" aria-label="Latest APK details">
   <div><span>RELEASE DATE</span><strong id="releaseDate">Checking…</strong></div>
@@ -344,6 +369,56 @@
       typeof asset.name === 'string' && asset.name.toLowerCase().endsWith('.apk')
     );
 
+    // NEW VERSION NOTIFICATION
+    const notice = byId('newVersionNotice');
+    const noticeMessage = byId('newVersionMessage');
+    const noticeDownload = byId('newVersionDownload');
+    const dismissNotice = byId('dismissNewVersion');
+    const storageKey = 'mk_last_seen_release';
+
+    let lastSeenRelease = null;
+
+    try {
+      lastSeenRelease = localStorage.getItem(storageKey);
+
+      // First visit: save the current release as the baseline.
+      if (!lastSeenRelease) {
+        localStorage.setItem(storageKey, tag);
+      }
+    } catch (storageError) {
+      // Notification still works for this visit if storage is unavailable.
+    }
+
+    if (lastSeenRelease && lastSeenRelease !== tag) {
+      noticeMessage.textContent = 'Mini Karaoke ' + tag + ' is now available.';
+
+      noticeDownload.href =
+        apk && apk.browser_download_url
+          ? apk.browser_download_url
+          : releasesPage;
+
+      // Reveal the notification.
+      notice.hidden = false;
+      notice.style.display = 'flex';
+
+      // Remember the version when the visitor downloads it.
+      noticeDownload.addEventListener('click', () => {
+        try {
+          localStorage.setItem(storageKey, tag);
+        } catch (storageError) {}
+      }, { once: true });
+
+      // Remember the version when the visitor dismisses it.
+      dismissNotice.addEventListener('click', () => {
+        try {
+          localStorage.setItem(storageKey, tag);
+        } catch (storageError) {}
+
+        notice.hidden = true;
+        notice.style.display = 'none';
+      }, { once: true });
+    }
+
     byId('version').textContent = tag;
     byId('releaseDate').textContent = formatDate(release.published_at || release.created_at);
     byId('releaseBadge').textContent = release.prerelease ? 'PRE-RELEASE' : 'LATEST RELEASE';
@@ -422,5 +497,4 @@
 
 <script src="chat-widget.js" defer></script>
 </body>
-                                                                                                                                                       </html>
-                                                                                                                                                       
+</html>
