@@ -59,6 +59,7 @@
 
   const addRow = (label, value) => {
     const row = document.createElement('div');
+
     row.style.cssText =
       'display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);';
 
@@ -75,7 +76,11 @@
   };
 
   const runCheck = () => {
+    checkButton.disabled = true;
+    checkButton.textContent = 'Checking your device...';
+
     const device = getDeviceInfo();
+    const checkedAt = new Date().toLocaleTimeString();
 
     let storage = false;
 
@@ -96,22 +101,26 @@
     addRow('JavaScript', 'Available');
     addRow('Local Storage', storage ? 'Available' : 'Unavailable');
     addRow('Secure Connection', window.isSecureContext ? 'Yes' : 'No');
+    addRow('Last Checked', checkedAt);
 
     status.replaceChildren();
 
     const heading = document.createElement('strong');
     const message = document.createElement('p');
+
     message.style.margin = '7px 0 0';
 
     if (device.android) {
       heading.textContent = '✓ Android device detected';
       heading.style.color = '#55e6ff';
+
       message.textContent =
         'Your device is using Android. You can proceed to the latest Mini Karaoke APK release page.';
 
       download.style.display = 'block';
     } else {
       heading.textContent = 'ℹ Android device not detected';
+
       message.textContent =
         'Mini Karaoke is distributed as an Android APK. Open this website on an Android device to download and install the app.';
 
@@ -127,6 +136,9 @@
         'Some browser storage features are restricted.';
       status.appendChild(warning);
     }
+
+    checkButton.textContent = '✓ Checked at ' + checkedAt + ' — Check Again';
+    checkButton.disabled = false;
   };
 
   checkButton.addEventListener('click', runCheck);
