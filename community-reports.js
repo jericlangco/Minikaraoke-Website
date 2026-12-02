@@ -59,6 +59,38 @@ if (!messageList || !statusBox) {
     statusBox.textContent = message;
   }
 
+  function isAdminAccount() {
+    return Boolean(
+      currentUser &&
+      !currentUser.isAnonymous &&
+      currentUser.uid === ADMIN_UID
+    );
+  }
+
+  // Update report controls whenever authentication changes.
+  function updateReportControls() {
+    const admin = isAdminAccount();
+
+    messageList.querySelectorAll("[data-mk-report-controls]")
+      .forEach(controls => {
+        const button = controls._reportButton;
+        const reasonSelect = controls._reasonSelect;
+
+        if (!button || !reasonSelect) return;
+
+        const alreadyReported = button.dataset.reported === "true";
+
+        button.disabled = admin || alreadyReported;
+        reasonSelect.disabled = admin || alreadyReported;
+
+        button.textContent = admin
+          ? "Admin account"
+          : alreadyReported
+            ? "✓ Reported"
+            : "⚑ Report";
+      });
+  }
+
   function addReportButton(item) {
     if (item.dataset.reportControlAdded === "true") return;
 
@@ -68,6 +100,7 @@ if (!messageList || !statusBox) {
     item.dataset.reportControlAdded = "true";
 
     const controls = document.createElement("div");
+    controls.dataset.mkReportControls = "true";
     controls.style.cssText =
       "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;";
 
@@ -90,12 +123,28 @@ if (!messageList || !statusBox) {
     const reportButton = document.createElement("button");
     reportButton.type = "button";
     reportButton.textContent = "⚑ Report";
+    reportButton.dataset.reported = "false";
     reportButton.style.cssText =
       "padding:8px 12px;border:1px solid rgba(255,190,80,.5);border-radius:8px;background:rgba(255,190,80,.10);color:inherit;font-size:12px;font-weight:700;cursor:pointer;";
+
+    // Allow authentication changes to update these controls.
+    controls._reportButton = reportButton;
+    controls._reasonSelect = reasonSelect;
 
     reportButton.addEventListener("click", async () => {
       if (!currentUser) {
         setStatus("Please wait until chat is connected.");
+        return;
+      }
+
+      if (isAdminAccount()) {
+        setStatus("Administrator accounts cannot submit reports.");
+        updateReportControls();
+        return;
+      }
+
+      if (reportButton.dataset.reported === "true") {
+        setStatus("You have already reported this message.");
         return;
       }
 
@@ -109,6 +158,7 @@ if (!messageList || !statusBox) {
       if (!confirm("Submit this message report?")) return;
 
       reportButton.disabled = true;
+      reasonSelect.disabled = true;
       reportButton.textContent = "Sending...";
 
       const reportId = currentUser.uid + "_" + messageId;
@@ -121,23 +171,32 @@ if (!messageList || !statusBox) {
           timestamp: serverTimestamp()
         });
 
+        reportButton.dataset.reported = "true";
+
         setStatus("Report submitted. Thank you for helping the community.");
-        reasonSelect.disabled = true;
-        reportButton.textContent = "✓ Reported";
+
+        updateReportControls();
+
       } catch (error) {
         console.error("Report submission failed:", error);
-        setStatus("You may have already reported this message, or reporting is temporarily unavailable.");
-        reportButton.disabled = false;
-        reportButton.textContent = "⚑ Report";
+
+        setStatus(
+          "You may have already reported this message, or reporting is temporarily unavailable."
+        );
+
+        updateReportControls();
       }
     });
 
     controls.append(reasonSelect, reportButton);
     item.appendChild(controls);
+
+    updateReportControls();
   }
 
   const observer = new MutationObserver(() => {
-    messageList.querySelectorAll("[data-message-id]").forEach(addReportButton);
+    messageList.querySelectorAll("[data-message-id]")
+      .forEach(addReportButton);
   });
 
   observer.observe(messageList, {
@@ -145,7 +204,8 @@ if (!messageList || !statusBox) {
     subtree: true
   });
 
-  messageList.querySelectorAll("[data-message-id]").forEach(addReportButton);
+  messageList.querySelectorAll("[data-message-id]")
+    .forEach(addReportButton);
 
   const inbox = document.createElement("div");
   inbox.style.cssText =
@@ -158,7 +218,8 @@ if (!messageList || !statusBox) {
   const inboxDescription = document.createElement("p");
   inboxDescription.textContent =
     "Reports submitted by community members are visible only to the administrator.";
-  inboxDescription.style.cssText = "font-size:12px;opacity:.7;margin:0 0 12px;";
+  inboxDescription.style.cssText =
+    "font-size:12px;opacity:.7;margin:0 0 12px;";
 
   const reportList = document.createElement("div");
 
@@ -182,7 +243,8 @@ if (!messageList || !statusBox) {
     messageInfo.textContent = "Loading reported message...";
 
     const actions = document.createElement("div");
-    actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+    actions.style.cssText =
+      "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
@@ -204,11 +266,13 @@ if (!messageList || !statusBox) {
       .then(snapshot => {
         if (snapshot.exists()) {
           const data = snapshot.val();
+
           messageInfo.textContent =
             "Message by " + (data.nickname || "Guest") +
             ": " + (data.text || "");
         } else {
-          messageInfo.textContent = "The reported message no longer exists.";
+          messageInfo.textContent =
+            "The reported message no longer exists.";
           deleteButton.disabled = true;
         }
       })
@@ -218,7 +282,7 @@ if (!messageList || !statusBox) {
       });
 
     deleteButton.addEventListener("click", async () => {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      if (!isAdminAccount()) return;
 
       if (!confirm("Permanently delete this reported message?")) return;
 
@@ -228,17 +292,21 @@ if (!messageList || !statusBox) {
       try {
         await remove(ref(db, "messages/" + report.messageId));
         await remove(ref(db, "reports/" + reportId));
+
         setStatus("Reported message deleted and report cleared.");
+
       } catch (error) {
         console.error("Moderation failed:", error);
+
         setStatus("Unable to complete moderation. Check Firebase access.");
+
         deleteButton.disabled = false;
         dismissButton.disabled = false;
       }
     });
 
     dismissButton.addEventListener("click", async () => {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      if (!isAdminAccount()) return;
 
       if (!confirm("Dismiss this report without deleting the message?")) return;
 
@@ -246,9 +314,12 @@ if (!messageList || !statusBox) {
 
       try {
         await remove(ref(db, "reports/" + reportId));
+
         setStatus("Report dismissed.");
+
       } catch (error) {
         console.error("Could not dismiss report:", error);
+
         setStatus("Unable to dismiss report.");
         dismissButton.disabled = false;
       }
@@ -303,6 +374,8 @@ if (!messageList || !statusBox) {
 
   onAuthStateChanged(auth, user => {
     currentUser = user;
+
+    updateReportControls();
     startAdminInbox(user);
   });
 }
