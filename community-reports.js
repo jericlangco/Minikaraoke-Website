@@ -38,6 +38,35 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
+// Persistent browser ID for guest report protection
+function getOrCreateDeviceId() {
+  const storageKey = "mk_community_device_id";
+
+  try {
+    let id = localStorage.getItem(storageKey);
+
+    if (id && /^[a-f0-9]{32}$/.test(id)) {
+      return id;
+    }
+
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+
+    id = Array.from(bytes, byte =>
+      byte.toString(16).padStart(2, "0")
+    ).join("");
+
+    localStorage.setItem(storageKey, id);
+
+    return id;
+  } catch (error) {
+    console.error("Device ID storage unavailable:", error);
+    return null;
+  }
+}
+
+const deviceId = getOrCreateDeviceId();
+
 const messageList = document.getElementById("mkCommunityMessages");
 const statusBox = document.getElementById("mkCommunityStatus");
 
@@ -137,6 +166,13 @@ if (!messageList || !statusBox) {
         return;
       }
 
+      if (!deviceId) {
+        setStatus(
+          "Browser storage is unavailable. Please enable site storage to submit a report."
+        );
+        return;
+      }
+
       if (isAdminAccount()) {
         setStatus("Administrator accounts cannot submit reports.");
         updateReportControls();
@@ -161,7 +197,8 @@ if (!messageList || !statusBox) {
       reasonSelect.disabled = true;
       reportButton.textContent = "Sending...";
 
-      const reportId = currentUser.uid + "_" + messageId;
+      // Use persistent browser ID instead of temporary Firebase UID.
+      const reportId = deviceId + "_" + messageId;
 
       try {
         await set(ref(db, "reports/" + reportId), {
