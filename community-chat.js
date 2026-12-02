@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
@@ -62,7 +63,14 @@ if (
 } else {
   let currentUser = null;
   let sending = false;
-  let lastSentAt = 0;
+
+  // Five-second message cooldown
+  const SEND_COOLDOWN_MS = 5000;
+  const SEND_COOLDOWN_KEY = "mk_community_last_message_sent";
+
+  let cooldownUntil = 0;
+  let cooldownTimer = null;
+
   let stopMessagesListener = null;
   let stopRemovedListener = null;
 
@@ -77,6 +85,90 @@ if (
   function setStatus(message) {
     statusBox.textContent = message;
   }
+
+  // Read the shared cooldown timestamp
+  function getSavedCooldownUntil() {
+    try {
+      const value = Number(
+        localStorage.getItem(SEND_COOLDOWN_KEY) || 0
+      );
+
+      return Number.isFinite(value) ? value : 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  // Update the button countdown
+  function updateSendCooldown() {
+    cooldownUntil = Math.max(
+      cooldownUntil,
+      getSavedCooldownUntil()
+    );
+
+    const remaining = cooldownUntil - Date.now();
+
+    if (remaining > 0) {
+      sendButton.disabled = true;
+      sendButton.textContent =
+        "Wait " + Math.ceil(remaining / 1000) + "s...";
+
+      return remaining;
+    }
+
+    if (!sending) {
+      sendButton.disabled = false;
+      sendButton.textContent = "Send Message";
+    }
+
+    return 0;
+  }
+
+  // Start a new five-second cooldown
+  function startSendCooldown() {
+    cooldownUntil = Date.now() + SEND_COOLDOWN_MS;
+
+    try {
+      localStorage.setItem(
+        SEND_COOLDOWN_KEY,
+        String(cooldownUntil)
+      );
+    } catch (error) {}
+
+    if (cooldownTimer) {
+      clearInterval(cooldownTimer);
+    }
+
+    updateSendCooldown();
+
+    cooldownTimer = setInterval(() => {
+      if (updateSendCooldown() <= 0) {
+        clearInterval(cooldownTimer);
+        cooldownTimer = null;
+      }
+    }, 250);
+  }
+
+  // Synchronize cooldown between tabs
+  window.addEventListener("storage", event => {
+    if (event.key !== SEND_COOLDOWN_KEY) return;
+
+    if (cooldownTimer) {
+      clearInterval(cooldownTimer);
+      cooldownTimer = null;
+    }
+
+    updateSendCooldown();
+
+    if (cooldownUntil > Date.now()) {
+      cooldownTimer = setInterval(() => {
+        if (updateSendCooldown() <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+        }
+      }, 250);
+    }
+  });
 
   function isAdmin() {
     return Boolean(
@@ -146,6 +238,7 @@ if (
 
     try {
       const provider = new GoogleAuthProvider();
+
       provider.setCustomParameters({
         prompt: "select_account"
       });
@@ -240,9 +333,11 @@ if (
           setStatus("Message deleted successfully.");
         } catch (error) {
           console.error("Message deletion failed:", error);
+
           setStatus(
             "Unable to delete message. Check administrator access."
           );
+
           deleteButton.disabled = false;
           deleteButton.textContent = "🗑 Delete";
         }
@@ -296,7 +391,7 @@ if (
           : "Google account connected. Chat is ready."
     );
 
-    sendButton.disabled = false;
+    updateSendCooldown();
 
     const messagesQuery = query(
       ref(db, "messages"),
@@ -367,13 +462,20 @@ if (
       return;
     }
 
-    if (Date.now() - lastSentAt < 1500) {
-      setStatus("Please wait a moment before sending another message.");
+    const cooldownRemaining = updateSendCooldown();
+
+    if (cooldownRemaining > 0) {
+      setStatus(
+        "Please wait " +
+        Math.ceil(cooldownRemaining / 1000) +
+        " more second(s) before sending another message."
+      );
       return;
     }
 
     sending = true;
     sendButton.disabled = true;
+    sendButton.textContent = "Sending...";
 
     try {
       await set(push(ref(db, "messages")), {
@@ -383,7 +485,7 @@ if (
         timestamp: serverTimestamp()
       });
 
-      lastSentAt = Date.now();
+      startSendCooldown();
       messageInput.value = "";
 
       try {
@@ -399,7 +501,7 @@ if (
       setStatus("Message could not be sent. Please try again.");
     } finally {
       sending = false;
-      sendButton.disabled = false;
+      updateSendCooldown();
       messageInput.focus();
     }
   });
