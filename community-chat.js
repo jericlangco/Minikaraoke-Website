@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
@@ -273,21 +272,6 @@ if (
 
   function startChat(user) {
     currentUser = user;
-
-    // TEMPORARY: Display Firebase identity directly on the webpage
-    const authDebugInfo = document.createElement("p");
-    authDebugInfo.style.cssText =
-      "font-size:11px;opacity:.7;overflow-wrap:anywhere;margin:8px 0;";
-    authDebugInfo.textContent =
-      "TEMP UID: " + user.uid + " | Anonymous: " + user.isAnonymous;
-
-    statusBox.insertAdjacentElement("afterend", authDebugInfo);
-
-    // TEMPORARY DIAGNOSTIC: Check the Firebase account identity
-    console.log("MINI KARAOKE AUTH CHECK:", {
-      uid: user.uid,
-      isAnonymous: user.isAnonymous
-    });
 
     showAdminInfo(user);
 
