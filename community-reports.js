@@ -1,5 +1,4 @@
 
-
 import {
   initializeApp,
   getApp,
@@ -14,7 +13,6 @@ import {
 import {
   getDatabase,
   ref,
-  push,
   set,
   get,
   remove,
@@ -113,8 +111,10 @@ if (!messageList || !statusBox) {
       reportButton.disabled = true;
       reportButton.textContent = "Sending...";
 
+      const reportId = currentUser.uid + "_" + messageId;
+
       try {
-        await set(push(ref(db, "reports")), {
+        await set(ref(db, "reports/" + reportId), {
           uid: currentUser.uid,
           messageId: messageId,
           reason: reason,
@@ -126,7 +126,7 @@ if (!messageList || !statusBox) {
         reportButton.textContent = "✓ Reported";
       } catch (error) {
         console.error("Report submission failed:", error);
-        setStatus("Unable to submit report. Please try again.");
+        setStatus("You may have already reported this message, or reporting is temporarily unavailable.");
         reportButton.disabled = false;
         reportButton.textContent = "⚑ Report";
       }
