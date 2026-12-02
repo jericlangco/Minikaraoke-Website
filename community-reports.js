@@ -180,9 +180,18 @@ if (!messageList || !statusBox) {
       } catch (error) {
         console.error("Report submission failed:", error);
 
-        setStatus(
-          "You may have already reported this message, or reporting is temporarily unavailable."
-        );
+        const errorCode = String(error?.code || "")
+          .toLowerCase()
+          .replace(/_/g, "-");
+
+        if (errorCode.includes("permission-denied")) {
+          reportButton.dataset.reported = "true";
+          setStatus("You have already reported this message. Thank you!");
+        } else {
+          setStatus(
+            "Reporting is temporarily unavailable. Please try again later."
+          );
+        }
 
         updateReportControls();
       }
