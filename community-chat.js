@@ -274,6 +274,12 @@ if (
   function startChat(user) {
     currentUser = user;
 
+    // TEMPORARY DIAGNOSTIC: Check the Firebase account identity
+    console.log("MINI KARAOKE AUTH CHECK:", {
+      uid: user.uid,
+      isAnonymous: user.isAnonymous
+    });
+
     showAdminInfo(user);
 
     if (stopMessagesListener) {
