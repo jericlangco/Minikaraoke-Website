@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -482,7 +483,7 @@ Please be respectful. Do not share passwords, private information, or harmful co
     byId('fileSize').textContent = 'Unavailable';
     byId('assetName').textContent = 'Open GitHub';
     byId('downloadButton').href = releasesPage;
-    byId('downloadButton').textContent = 'Download Mini Karaoke';
+    byId('downloadButton').textContent = '↓ Open Latest GitHub Release';
     byId('releaseBadge').textContent = 'VIEW ON GITHUB';
     byId('status').textContent = message;
     byId('releaseNotes').textContent = 'Open the GitHub release page to read the published notes.';
@@ -552,7 +553,7 @@ Please be respectful. Do not share passwords, private information, or harmful co
       byId('fileSize').textContent = formatSize(apk.size);
       byId('assetName').textContent = apk.name;
       byId('downloadButton').href = apk.browser_download_url;
-      byId('downloadButton').textContent = 'Download Mini Karaoke';
+      byId('downloadButton').textContent = '↓ Download ' + tag + ' APK';
       byId('status').textContent = 'Latest APK is available on GitHub Releases.';
     } else {
       byId('fileSize').textContent = 'No APK asset';
