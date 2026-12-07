@@ -178,7 +178,7 @@ style="flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 
 <div style="display:flex;align-items:center;gap:8px;">
 <a id="newVersionDownload"
-href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
+href="https://github.com/jericlangco/Minikaraoke-Update/releases"
 target="_blank" rel="noopener"
 style="display:inline-block;padding:9px 13px;border-radius:9px;background:#55e6ff;color:#080b16;font-size:12px;font-weight:800;text-decoration:none;">
 Download Now
@@ -209,7 +209,7 @@ style="width:34px;height:34px;border:1px solid #ffffff33;border-radius:9px;backg
 <strong id="downloadCounter" style="font-size:25px;color:#55e6ff;">Loading…</strong>
 </div>
 
-<a class="download" id="downloadButton" href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest" target="_blank" rel="noopener">↓ Open Latest GitHub Release</a>
+<a class="download" id="downloadButton" href="https://github.com/jericlangco/Minikaraoke-Update/releases" target="_blank" rel="noopener">↓ Open Latest GitHub Release</a>
 
 <button type="button"
 onclick="window.location.reload()"
@@ -265,7 +265,7 @@ style="display:block;width:100%;margin-top:16px;padding:12px;border:1px solid #5
 </button>
 
 <a id="mkDeviceDownload"
-href="https://github.com/jericlangco/Minikaraoke-Update/releases/latest"
+href="https://github.com/jericlangco/Minikaraoke-Update/releases"
 target="_blank" rel="noopener"
 style="display:none;text-align:center;margin-top:12px;padding:12px;border-radius:10px;background:#55e6ff;color:#080b16;font-weight:800;text-decoration:none;">
 ↓ Download Latest Mini Karaoke APK
@@ -450,123 +450,98 @@ Please be respectful. Do not share passwords, private information, or harmful co
 <!-- Automatically display the latest stable GitHub release and its APK asset. -->
 <script>
 (async () => {
-  const repoApi = 'https://api.github.com/repos/jericlangco/Minikaraoke-Update/releases/latest';
-  const releasesPage = 'https://github.com/jericlangco/Minikaraoke-Update/releases/latest';
+  const repoApi = 'https://api.github.com/repos/jericlangco/Minikaraoke-Update/releases?per_page=100&page=';
+  const releasesPage = 'https://github.com/jericlangco/Minikaraoke-Update/releases';
   const byId = id => document.getElementById(id);
-
   const formatDate = value => {
     if (!value) return 'Not listed';
     const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? 'Not listed'
-      : date.toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric'
-        });
+    return Number.isNaN(date.getTime()) ? 'Not listed' : date.toLocaleDateString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
   };
-
   const formatSize = bytes => {
     if (!Number.isFinite(bytes) || bytes <= 0) return 'Not listed';
     const units = ['B', 'KB', 'MB', 'GB'];
     let size = bytes, unit = 0;
-    while (size >= 1024 && unit < units.length - 1) {
-      size /= 1024;
-      unit++;
-    }
+    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
     return size.toFixed(unit === 0 ? 0 : 2) + ' ' + units[unit];
   };
-
   const fallback = message => {
-    byId('version').textContent = 'See latest release';
+    byId('version').textContent = 'See APK releases';
     byId('releaseDate').textContent = 'Unavailable';
     byId('fileSize').textContent = 'Unavailable';
     byId('assetName').textContent = 'Open GitHub';
     byId('downloadButton').href = releasesPage;
-    byId('downloadButton').textContent = '↓ Open Latest GitHub Release';
+    byId('downloadButton').textContent = '↓ View APK Releases on GitHub';
     byId('releaseBadge').textContent = 'VIEW ON GITHUB';
     byId('status').textContent = message;
-    byId('releaseNotes').textContent = 'Open the GitHub release page to read the published notes.';
+    byId('releaseNotes').textContent = 'Open the GitHub Releases page and choose the latest stable APK release.';
   };
-
   try {
-    const response = await fetch(repoApi, {
-      headers: { Accept: 'application/vnd.github+json' }
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        response.status === 404
-          ? 'No published stable release was found.'
-          : 'GitHub release information is temporarily unavailable.'
-      );
+    let apkRelease = null;
+    let apk = null;
+    // Skip MIDI-only releases and find the newest published stable release containing an APK.
+    for (let page = 1; page <= 10; page++) {
+      const response = await fetch(repoApi + page, {
+        headers: { Accept: 'application/vnd.github+json' }
+      });
+      if (!response.ok) throw new Error('GitHub release information is temporarily unavailable.');
+      const releases = await response.json();
+      if (!Array.isArray(releases)) throw new Error('GitHub returned an unexpected release list.');
+      for (const release of releases) {
+        if (release.draft || release.prerelease) continue;
+        const candidate = (Array.isArray(release.assets) ? release.assets : []).find(asset =>
+          typeof asset.name === 'string' && asset.name.toLowerCase().endsWith('.apk') &&
+          typeof asset.browser_download_url === 'string'
+        );
+        if (candidate) { apkRelease = release; apk = candidate; break; }
+      }
+      if (apkRelease || releases.length < 100) break;
     }
-
-    const release = await response.json();
-    const tag = release.tag_name || release.name || 'Latest';
-    const assets = Array.isArray(release.assets) ? release.assets : [];
-    const apk = assets.find(asset =>
-      typeof asset.name === 'string' && asset.name.toLowerCase().endsWith('.apk')
-    );
-
-    // NEW VERSION NOTIFICATION
+    if (!apkRelease || !apk) {
+      fallback('No published stable APK release was found. You can check GitHub Releases manually.');
+      return;
+    }
+    const tag = apkRelease.tag_name || apkRelease.name || 'Latest';
     const notice = byId('newVersionNotice');
     const noticeMessage = byId('newVersionMessage');
     const noticeDownload = byId('newVersionDownload');
     const dismissNotice = byId('dismissNewVersion');
-    const storageKey = 'mk_last_seen_release';
-
+    const storageKey = 'mk_last_seen_apk_release';
     let lastSeenRelease = null;
-
     try {
       lastSeenRelease = localStorage.getItem(storageKey);
       if (!lastSeenRelease) localStorage.setItem(storageKey, tag);
     } catch (storageError) {}
-
     if (lastSeenRelease && lastSeenRelease !== tag) {
       noticeMessage.textContent = 'Mini Karaoke ' + tag + ' is now available.';
-      noticeDownload.href = apk && apk.browser_download_url
-        ? apk.browser_download_url
-        : releasesPage;
-
+      noticeDownload.href = apk.browser_download_url;
       notice.hidden = false;
       notice.style.display = 'flex';
-
       noticeDownload.addEventListener('click', () => {
         try { localStorage.setItem(storageKey, tag); } catch (storageError) {}
       }, { once: true });
-
       dismissNotice.addEventListener('click', () => {
         try { localStorage.setItem(storageKey, tag); } catch (storageError) {}
         notice.hidden = true;
         notice.style.display = 'none';
       }, { once: true });
     }
-
     byId('version').textContent = tag;
-    byId('releaseDate').textContent = formatDate(release.published_at || release.created_at);
-    byId('releaseBadge').textContent = release.prerelease ? 'PRE-RELEASE' : 'LATEST RELEASE';
+    byId('releaseDate').textContent = formatDate(apkRelease.published_at || apkRelease.created_at);
+    byId('releaseBadge').textContent = 'LATEST APK RELEASE';
     byId('releaseNotes').textContent =
-      (release.body || '').trim() || 'No release notes were provided for this version.';
-
-    if (apk && apk.browser_download_url) {
-      byId('fileSize').textContent = formatSize(apk.size);
-      byId('assetName').textContent = apk.name;
-      byId('downloadButton').href = apk.browser_download_url;
-      byId('downloadButton').textContent = '↓ Download ' + tag + ' APK';
-      byId('status').textContent = 'Latest APK is available on GitHub Releases.';
-    } else {
-      byId('fileSize').textContent = 'No APK asset';
-      byId('assetName').textContent = 'Not found';
-      byId('downloadButton').href = releasesPage;
-      byId('downloadButton').textContent = 'Open Latest GitHub Release';
-      byId('status').textContent =
-        'The latest release exists, but no APK asset was found. Check its Assets on GitHub.';
-    }
+      (apkRelease.body || '').trim() || 'No release notes were provided for this version.';
+    byId('fileSize').textContent = formatSize(apk.size);
+    byId('assetName').textContent = apk.name;
+    byId('downloadButton').href = apk.browser_download_url;
+    byId('downloadButton').textContent = '↓ Download ' + tag + ' APK';
+    byId('status').textContent = 'Latest stable APK is available on GitHub Releases.';
   } catch (error) {
     fallback(
       (error && error.message ? error.message : 'Could not load GitHub release information.') +
-      ' Use the GitHub Releases link to check manually.'
+      ' Use the GitHub Releases page to check manually.'
     );
   }
 })();
